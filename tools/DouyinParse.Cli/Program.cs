@@ -12,14 +12,16 @@ var json = new JsonSerializerOptions
     WriteIndented = true
 };
 
-if (args is not ([("resolve" or "parse" or "meta" or "file" or "list"), _] or ["list", _, _]))
+var best = args is ["parse" or "file", _, "--best"];
+if (!best && args is not (["resolve" or "parse" or "meta" or "file" or "list", _] or ["list", _, _]))
 {
     Console.Error.WriteLine("""
         resolve <分享文本>      从链接或重定向提取作品 ID / 作者 ID
-        parse <作品链接>       请求作品详情，输出视频清晰度或图集
+        parse <作品链接> [--best]   请求作品详情，输出视频清晰度或图集
         meta <作品链接>        只输出元数据
         list <主页或作品> [页数]  逐行输出作者作品链接，默认 1 页
-        file <JSON 文件或 ->   离线解析作品详情或作品列表，- 表示标准输入
+        file <JSON 文件或 -> [--best]  离线解析详情或列表，- 表示标准输入
+        --best  比较单个视频的已知候选码率，输出首选地址与各档来源
         """);
     return args is ["--help" or "-h"] ? 0 : 2;
 }
@@ -35,6 +37,8 @@ try
         await using var stream = input == "-" ? Console.OpenStandardInput() : File.OpenRead(input);
         using var document = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
         var data = document.RootElement;
+        if (best)
+            return Print(MediaParser.SelectHighestBitRate(data));
         if (data.ValueKind == JsonValueKind.Object && data.TryGetProperty("aweme_list", out _))
             return Print(PostPage.Parse(data));
         return Print(MediaParser.Parse(data));
@@ -46,6 +50,7 @@ try
     {
         case "resolve": return Print(await parser.ResolveAsync(input, ct));
         case "meta": return Print(await parser.ParseVideoMetaAsync(input, ct));
+        case "parse" when best: return Print(await parser.SelectHighestBitRateAsync(input, ct));
         case "parse": return Print(await parser.ParseVideoAsync(input, ct));
         default:
             var pages = 1;

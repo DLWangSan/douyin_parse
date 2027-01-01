@@ -21,6 +21,9 @@ public sealed class DouyinParser(IDouyinSource source)
     public async Task<WorkInfo?> ParseVideoAsync(string input, CancellationToken cancellationToken = default) =>
         MediaParser.Parse(await DetailAsync(input, cancellationToken));
 
+    public async Task<VideoSelection?> SelectHighestBitRateAsync(string input, CancellationToken cancellationToken = default) =>
+        MediaParser.SelectHighestBitRate(await DetailAsync(input, cancellationToken));
+
     public async Task<WorkMeta?> ParseVideoMetaAsync(string input, CancellationToken cancellationToken = default) =>
         MediaParser.ParseMetadata(await DetailAsync(input, cancellationToken));
 

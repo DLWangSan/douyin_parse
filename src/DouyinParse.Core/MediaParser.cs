@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace DouyinParse.Core;
 
 /// <summary>Reads either a detail response or a single item from an author's post list.</summary>
-public static class MediaParser
+public static partial class MediaParser
 {
     private static readonly string[] Ratios = ["360p", "480p", "540p", "720p", "1080p"];
     private static readonly Regex RatioPattern = new(@"[0-9]+p", RegexOptions.NonBacktracking);
@@ -52,17 +52,22 @@ public static class MediaParser
             ? item : default;
     }
 
-    private static WorkMeta ReadMetadata(JsonElement item, out AlbumData? album)
+    private static bool IsAlbum(JsonElement item)
     {
-        var author = item.Field("author");
         var images = item.Field("images");
-        var isAlbum = item.Field("aweme_type").Number() switch
+        return item.Field("aweme_type").Number() switch
         {
             0 or 4 => false,
             2 or 68 => true,
             _ => images.ValueKind == JsonValueKind.Array && images.GetArrayLength() > 0
         };
-        album = isAlbum ? ReadAlbum(images) : null;
+    }
+
+    private static WorkMeta ReadMetadata(JsonElement item, out AlbumData? album)
+    {
+        var author = item.Field("author");
+        var isAlbum = IsAlbum(item);
+        album = isAlbum ? ReadAlbum(item.Field("images")) : null;
         var cover = item.Field("video").Field("cover").Field("url_list").FirstUrl();
         var id = item.Field("aweme_id");
         return new WorkMeta(

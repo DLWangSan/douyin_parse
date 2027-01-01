@@ -21,6 +21,12 @@ dotnet run --project tools/DouyinParse.Cli -c Release --no-build -- resolve "htt
 | `file <文件路径或 ->` | 离线读取详情、单个作品或分页 JSON，支持标准输入 |
 | `parse <作品链接>` / `meta <作品链接>` | 在线请求媒体详情或元数据 |
 | `list <主页或作品链接> [页数]` | 逐页输出作品链接，默认一页 |
+| `file <详情文件> --best` / `parse <作品链接> --best` | 列出单个视频的候选版本和最高已知码率地址 |
+
+针对 [#6](https://github.com/DLWangSan/douyin_parse/issues/6) 和 [#10](https://github.com/DLWangSan/douyin_parse/issues/10)，`--best` 同时比较码率列表、主播放地址和 H.264 / H.265 播放地址。相同分辨率可以有多档码率。默认模式保留 v2 的选择逻辑。
+
+- `declared_bit_rate` 表示声明码率。缺少声明时，按文件字节数和时长估算平均总码率 `estimated_bit_rate`，其中包含音频和容器开销。两者的单位均为 bit/s。字段说明见[示例响应文档](https://docs.justoneapi.com/zh/api/douyin-tiktok-china/video-details-v2)。
+- `best_url` 只从响应中已有的播放地址中选取。所有码率均未知时返回 `null`，仍列出可用地址。文件大小或高码率不能证明某一档就是上传原片。
 
 详情解析结果中的地址是候选地址，工具没有下载媒体或验证其可播放性。命令成功时退出码为 0，参数或文件错误为 2，网络或 HTTP 错误为 3，响应格式或内容错误为 4，用户中止为 130。
 
