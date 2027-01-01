@@ -4,7 +4,7 @@
 
 本分支包含 C# 解析核心、WPF 桌面应用和命令行工具。日常使用请下载 [v2.0.6 稳定版](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6)。下方的 Python 文档对应保留的 v2 代码。
 
-**预览版可使用本地 Cookie，暂不支持扫码登录。** 在线详情和主页请求仍可能返回 HTTP 403。离线示例和 JSON 导入可独立使用。
+**预览版可使用本地 Cookie，暂不支持扫码登录。** 在线详情和主页请求已接入 v2 的 `a_bogus` / `X-Bogus` 签名、Web 请求参数与请求头，并从 Cookie 注入 `UIFID` / `s_v_web_id` 上下文；在线是否成功仍取决于 Cookie 有效性和抖音网关策略。离线示例和 JSON 导入可独立使用。
 
 ![桌面版的作品列表、画质选择与下载位置](docs/v3-preview.png)
 
@@ -20,6 +20,8 @@
 桌面版和命令行首次请求作品详情或主页列表时，先读取环境变量 `DOUYIN_COOKIE`。若未设置或为空白，则读取启动工作目录中的 `douyin_cookie.txt`。两者都没有时以访客身份请求。文件请使用单行 UTF-8 文本，允许带 BOM。更新后请重启应用。
 
 Cookie 只随发往 `https://www.douyin.com` 的作品详情和主页列表请求发送。短链跳转、封面预览和媒体下载不会附加该 Cookie。程序不会将它写入设置。请勿提交或分享包含登录信息的文件。
+
+详情和主页列表请求会先尝试 `a_bogus` 签名，失败后回退 `X-Bogus`；遇到 `403 Uifid Not Found` 时不再回退。详情请求失败时按 v2 逻辑改用笔记页 Referer 重试（外部重定向不会被跟随）。Cookie 中的 `UIFID` / `UIFID_TEMP` 会写入 `uifid` 参数和请求头，`s_v_web_id` 会写入 `verifyFp` / `fp` 参数。
 
 代码中可通过 `new DouyinWebSource(cookie)` 显式指定会话。传入空字符串即可关闭本地会话读取。
 
@@ -52,8 +54,8 @@ dotnet run --project tools/DouyinParse.Cli -c Release --no-build -- resolve "htt
 命令行工具只列出候选地址，不下载媒体或验证其可播放性。命令成功时退出码为 0，参数或文件错误为 2，网络或 HTTP 错误为 3，响应格式或内容错误为 4，用户中止为 130。
 
 - [解析核心](src/DouyinParse.Core) 包含链接、元数据、清晰度、图集和作者分页逻辑。通过 `IDouyinSource` 将数据获取与解析分开。
-- [HTTP 实现](src/DouyinParse.Infrastructure) 只向支持的站点发起普通请求，逐次校验短链跳转，拒绝访问时保留 HTTP 状态码。
-- [对照测试](tests/DouyinParse.Core.Tests) 使用 v2.0.6 对合成输入生成的 [基准结果](tests/DouyinParse.Core.Tests/Fixtures/legacy.json)，覆盖 13 组分享文本、12 组详情。其余用例离线模拟重定向、分页、错误和取消。
+- [HTTP 实现](src/DouyinParse.Infrastructure) 只向支持的站点发起请求，逐次校验短链跳转，拒绝访问时保留 HTTP 状态码。`Signing/` 下包含纯 C# 的 SM3、`a_bogus`（SM3 + RC4）和 `X-Bogus`（MD5 + RC4）实现，不依赖 Python 或第三方库。
+- [对照测试](tests/DouyinParse.Core.Tests) 使用 v2.0.6 对合成输入生成的 [基准结果](tests/DouyinParse.Core.Tests/Fixtures/legacy.json)，覆盖 13 组分享文本、12 组详情。`SigningTests` 使用 v2 Python 实现生成的固定向量校验 SM3、`a_bogus`、`X-Bogus` 和参数编码；其余用例离线模拟重定向、签名回退、Cookie 上下文、分页、错误和取消。
 - 图集按原始顺序保留每项首选媒体，完整 URL 相同才去重。旧版无序集合按成员比较，另行检查新版顺序和预览图。混合图集以 `image_data.items` 中每项的 `is_live` 为准。
 
 ---
