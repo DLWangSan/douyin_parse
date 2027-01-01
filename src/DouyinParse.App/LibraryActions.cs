@@ -162,7 +162,7 @@ public partial class MainWindow
             var text = ex switch
             {
                 InvalidDataException when ex.Message.Contains("HTTP 403", StringComparison.Ordinal) =>
-                    "平台拒绝了在线请求（HTTP 403）。预览版尚未接入登录，可以导入作品 JSON。",
+                    "平台拒绝了在线请求（HTTP 403）。请确认当前账号可访问该作品或主页，也可以导入本地 JSON。",
                 InvalidDataException => ex.Message,
                 JsonException => "JSON 格式无效，请检查文件。",
                 IOException or UnauthorizedAccessException => "无法读取文件，请确认文件存在且可访问。",

@@ -51,7 +51,7 @@
             <StackPanel x:Name="Help" Visibility="Collapsed">
                 <TextBlock Text="使用说明" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,20"/>
                 <Border Background="{DynamicResource TintLight}" CornerRadius="8" Padding="16,12">
-                    <TextBlock Style="{StaticResource HelpNote}" Margin="0" Foreground="{DynamicResource Text}" Text="预览版尚未接入登录。在线请求可能返回 HTTP 403，仍可导入本地 JSON，或载入示例体验选择画质和下载。"/>
+                    <TextBlock Style="{StaticResource HelpNote}" Margin="0" Foreground="{DynamicResource Text}" Text="首次在线读取作品或主页时，优先使用环境变量 DOUYIN_COOKIE，其次读取启动工作目录中的 douyin_cookie.txt。修改后请重启应用。请勿分享 Cookie 文件。"/>
                 </Border>
                 <Border Style="{StaticResource Setting}">
                     <StackPanel>

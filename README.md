@@ -4,7 +4,7 @@
 
 本分支包含 C# 解析核心、WPF 桌面应用和命令行工具。日常使用请下载 [v2.0.6 稳定版](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6)。下方的 Python 文档对应保留的 v2 代码。
 
-**预览版尚未接入登录。** 链接识别和 JSON 解析已通过对照测试。在线详情和主页请求可能返回 HTTP 403。v3 不读取旧版 Cookie 或配置。
+**预览版可使用本地 Cookie，暂不支持扫码登录。** 在线详情和主页请求仍可能返回 HTTP 403。离线示例和 JSON 导入可独立使用。
 
 ![桌面版的作品列表、画质选择与下载位置](docs/v3-preview.png)
 
@@ -14,6 +14,14 @@
 - 拖入可信的 JSON 文件，或按 Ctrl+O 导入。支持原始作品、`aweme_detail`、`aweme_list` 和作品数组。列表会尝试加载网络封面，下载需要文件中的媒体地址仍然有效。
 - 在列表中批量指定分辨率，或按作品选择码率。悬停可查看完整画质信息。队列支持暂停、继续、取消和重试，记录仅保留到本次退出。
 - 默认下载目录为 `%USERPROFILE%\Downloads\Douyin Parse`。主题、保存位置、偏好画质和主页页数写入 `%LOCALAPPDATA%\DouyinParse\v3\preferences.json`。
+
+### 本地会话
+
+桌面版和命令行首次请求作品详情或主页列表时，先读取环境变量 `DOUYIN_COOKIE`。若未设置或为空白，则读取启动工作目录中的 `douyin_cookie.txt`。两者都没有时以访客身份请求。文件请使用单行 UTF-8 文本，允许带 BOM。更新后请重启应用。
+
+Cookie 只随发往 `https://www.douyin.com` 的作品详情和主页列表请求发送。短链跳转、封面预览和媒体下载不会附加该 Cookie。程序不会将它写入设置。请勿提交或分享包含登录信息的文件。
+
+代码中可通过 `new DouyinWebSource(cookie)` 显式指定会话。传入空字符串即可关闭本地会话读取。
 
 接入自定义数据源时，实现 [IDouyinSource](src/DouyinParse.Core/IDouyinSource.cs) 的短链解析、作品详情和作者列表方法，在 [App.xaml.cs](src/DouyinParse.App/App.xaml.cs) 的 `CreateSource()` 中返回该实例。详情和列表返回的 `JsonElement` 需在调用结束后仍然可读。使用临时 `JsonDocument` 时请返回 `RootElement.Clone()`。
 

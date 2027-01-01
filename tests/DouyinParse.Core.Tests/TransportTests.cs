@@ -8,6 +8,7 @@ namespace DouyinParse.Core.Tests;
 
 public sealed class TransportTests
 {
+    private const string SampleCookie = "display_name=offline_user; theme=dark";
     private const string Detail = """
         {"status_code":0,"aweme_detail":{
           "aweme_id":"123","author":{"sec_uid":"Author"},
@@ -82,8 +83,90 @@ public sealed class TransportTests
         Assert.Equal(HttpStatusCode.Forbidden, ex.StatusCode);
     }
 
+    [Fact]
+    public void EnvironmentOverridesLocalFileAndMissingFileAllowsGuestAccess()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "  theme=light\r\n", new UTF8Encoding(true));
+            Assert.Equal("theme=light", DouyinWebSource.LoadCookie("  ", path));
+            Assert.Equal(SampleCookie, DouyinWebSource.LoadCookie("\uFEFF " + SampleCookie, path));
+        }
+        finally { File.Delete(path); }
+        Assert.Empty(DouyinWebSource.LoadCookie(null, path));
+    }
+
+    [Fact]
+    public async Task MalformedCookieDoesNotLeakOrAffectShareResolution()
+    {
+        var handler = new ReplayHandler(Redirect("https://www.douyin.com/video/123"));
+        using var web = new DouyinWebSource(handler, SampleCookie + "\r\nX-Test: value");
+        var target = await web.ResolveAsync(new Uri("https://v.douyin.com/share/"), default);
+        Assert.Equal("123", target.VideoId);
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => web.GetDetailAsync("123", default));
+        Assert.DoesNotContain("offline_user", error.ToString());
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task CookieIsSentOnlyToHttpsDetailAndPostsNotShareRedirects()
+    {
+        var handler = new ReplayHandler(
+            Redirect("https://www.douyin.com/share/landing/"),
+            Redirect("https://www.iesdouyin.com/share/"),
+            Redirect("https://www.iesdouyin.com/share/video/123/"),
+            Json(Detail), Json("""{"aweme_list":[{"aweme_id":"123"}],"has_more":0}"""))
+        {
+            ExpectedCookies = [null, null, null, SampleCookie, SampleCookie]
+        };
+        using var web = new DouyinWebSource(handler, SampleCookie);
+        var urls = await new DouyinParser(web).GetUserAwemeUrlsAsync("http://v.douyin.com/abc/").ToListAsync();
+
+        Assert.Single(urls);
+        Assert.Equal([
+            "https://v.douyin.com/abc/",
+            "https://www.douyin.com/share/landing/",
+            "https://www.iesdouyin.com/share/",
+            "https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=123",
+            "https://www.douyin.com/aweme/v1/web/aweme/post/?sec_user_id=Author&max_cursor=0&count=20"
+        ], handler.Requests);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task EmptySessionOmitsCookieHeaderOnBothApis(string? cookie)
+    {
+        var handler = new ReplayHandler(Json(Detail), Json("""{"aweme_list":[]}"""));
+        using var web = new DouyinWebSource(handler, cookie);
+        await web.GetDetailAsync("123", CancellationToken.None);
+        await web.GetPostsAsync("Author", 0, 20, CancellationToken.None);
+        Assert.Equal(2, handler.Requests.Count);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.Found)]
+    public async Task SessionRequestNeverRetriesDenialOrFollowsExternalRedirect(HttpStatusCode status)
+    {
+        var reply = status == HttpStatusCode.Found
+            ? Redirect("https://unrelated.example/landing/") : new HttpResponseMessage(status);
+        var handler = new ReplayHandler(reply) { ExpectedCookies = [SampleCookie] };
+        using var web = new DouyinWebSource(handler, SampleCookie);
+
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() =>
+            web.GetDetailAsync("123", CancellationToken.None));
+
+        Assert.Equal(status, error.StatusCode);
+        Assert.Equal("https://www.douyin.com/aweme/v1/web/aweme/detail/?aweme_id=123",
+            Assert.Single(handler.Requests));
+    }
+
     [Theory]
     [InlineData("")]
+    [InlineData("  \t\r\n")]
     [InlineData("""{"status_code":1}""")]
     [InlineData("""{"aweme_list":[],"has_more":1}""")]
     [InlineData("""{"aweme_list":null}""")]
@@ -121,14 +204,18 @@ public sealed class TransportTests
     private sealed class ReplayHandler(params HttpResponseMessage[] replies) : HttpMessageHandler
     {
         public List<string> Requests { get; } = [];
+        public IReadOnlyList<string?>? ExpectedCookies { get; init; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token)
         {
             token.ThrowIfCancellationRequested();
             Assert.Equal(HttpMethod.Get, request.Method);
-            Assert.False(request.Headers.Contains("Cookie"));
             Requests.Add(request.RequestUri!.AbsoluteUri);
             Assert.True(Requests.Count <= replies.Length, "Unexpected HTTP request.");
+            if (ExpectedCookies?[Requests.Count - 1] is { } expected)
+                Assert.Equal(expected, Assert.Single(request.Headers.GetValues("Cookie")));
+            else
+                Assert.False(request.Headers.Contains("Cookie"));
             return Task.FromResult(replies[Requests.Count - 1]);
         }
     }
