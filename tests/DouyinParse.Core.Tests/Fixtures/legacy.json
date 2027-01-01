@@ -1,0 +1,619 @@
+{
+  "works": [
+    {
+      "name": "quality-order-and-dedup",
+      "input": {
+        "aweme_detail": {
+          "aweme_id": "7000000000000000001",
+          "aweme_type": 4,
+          "desc": "示例作品 · 夏日",
+          "create_time": 1700000000,
+          "author": {
+            "nickname": "示例作者",
+            "sec_uid": "MS4wDemo_A-1"
+          },
+          "video": {
+            "cover": {
+              "url_list": [
+                "https://media.example/cover.jpg",
+                "https://media.example/backup.jpg"
+              ]
+            },
+            "play_addr": {
+              "url_list": [
+                "https://media.example/unused.mp4"
+              ]
+            },
+            "bit_rate": [
+              {
+                "bit_rate": 1200000,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/low"
+                  ]
+                },
+                "gear_name": "avc_540P"
+              },
+              {
+                "bit_rate": 2100123,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/playwm/hd",
+                    "https://media.example/play/hd",
+                    "https://media.example/mirror"
+                  ]
+                },
+                "quality_type": {
+                  "name": "1080p"
+                }
+              },
+              {
+                "bit_rate": 1200000,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/medium"
+                  ]
+                },
+                "quality_type": "hd_720P",
+                "gear_name": "avc_480p"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "aweme_id": "7000000000000000001",
+        "desc": "示例作品 · 夏日",
+        "create_time": 1700000000,
+        "author_nickname": "示例作者",
+        "author_sec_uid": "MS4wDemo_A-1",
+        "cover_url": "https://media.example/cover.jpg",
+        "content_type": "video",
+        "nwm_url": "https://media.example/play/hd",
+        "qualities": [
+          {
+            "url": "https://media.example/play/hd",
+            "ratio": "1080p",
+            "bit_rate": 2100123,
+            "quality_label": "1080p (2100Kbps)",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/mirror",
+            "ratio": "1080p",
+            "bit_rate": 2100123,
+            "quality_label": "1080p (2100Kbps)",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/medium",
+            "ratio": "720p",
+            "bit_rate": 1200000,
+            "quality_label": "720p (1200Kbps)",
+            "gear_name": "avc_480p"
+          },
+          {
+            "url": "https://media.example/low",
+            "ratio": "540p",
+            "bit_rate": 1200000,
+            "quality_label": "540p (1200Kbps)",
+            "gear_name": "avc_540P"
+          }
+        ]
+      }
+    },
+    {
+      "name": "bitrate-thresholds",
+      "input": {
+        "aweme_detail": {
+          "video": {
+            "bit_rate": [
+              {
+                "bit_rate": 500000,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/b"
+                  ]
+                }
+              },
+              {
+                "bit_rate": 1000000,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/c"
+                  ]
+                }
+              },
+              {
+                "bit_rate": 0,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/a"
+                  ]
+                }
+              },
+              {
+                "bit_rate": 2000000,
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/d"
+                  ]
+                },
+                "quality_type": 2
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": null,
+        "content_type": "video",
+        "nwm_url": "https://media.example/d",
+        "qualities": [
+          {
+            "url": "https://media.example/d",
+            "ratio": "1080p",
+            "bit_rate": 2000000,
+            "quality_label": "1080p (2000Kbps)",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/c",
+            "ratio": "720p",
+            "bit_rate": 1000000,
+            "quality_label": "720p (1000Kbps)",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/b",
+            "ratio": "540p",
+            "bit_rate": 500000,
+            "quality_label": "540p (500Kbps)",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/a",
+            "ratio": "480p",
+            "bit_rate": 0,
+            "quality_label": "480p",
+            "gear_name": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "play-address-fallback",
+      "input": {
+        "aweme_detail": {
+          "video": {
+            "bit_rate": [
+              null,
+              {}
+            ],
+            "play_addr": {
+              "url_list": [
+                "https://media.example/playwm/x?ratio=480p",
+                "https://media.example/default",
+                "https://media.example/play/x?ratio=480p"
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": null,
+        "content_type": "video",
+        "nwm_url": "https://media.example/default",
+        "qualities": [
+          {
+            "url": "https://media.example/default",
+            "ratio": "1080p",
+            "bit_rate": 0,
+            "quality_label": "1080p",
+            "gear_name": ""
+          },
+          {
+            "url": "https://media.example/play/x?ratio=480p",
+            "ratio": "480p",
+            "bit_rate": 0,
+            "quality_label": "480p",
+            "gear_name": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "uri-only",
+      "input": {
+        "aweme_detail": {
+          "video": {
+            "play_addr": {
+              "uri": "test-video"
+            }
+          }
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": null,
+        "content_type": "video",
+        "nwm_url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=1080p&line=0",
+        "qualities": [
+          {
+            "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=1080p&line=0",
+            "ratio": "1080p",
+            "bit_rate": 0,
+            "quality_label": "1080p",
+            "gear_name": ""
+          },
+          {
+            "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=720p&line=0",
+            "ratio": "720p",
+            "bit_rate": 0,
+            "quality_label": "720p",
+            "gear_name": ""
+          },
+          {
+            "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=540p&line=0",
+            "ratio": "540p",
+            "bit_rate": 0,
+            "quality_label": "540p",
+            "gear_name": ""
+          },
+          {
+            "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=480p&line=0",
+            "ratio": "480p",
+            "bit_rate": 0,
+            "quality_label": "480p",
+            "gear_name": ""
+          },
+          {
+            "url": "https://aweme.snssdk.com/aweme/v1/play/?video_id=test-video&ratio=360p&line=0",
+            "ratio": "360p",
+            "bit_rate": 0,
+            "quality_label": "360p",
+            "gear_name": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "static-images",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 68,
+          "video": {
+            "cover": {
+              "url_list": [
+                "https://media.example/album.jpg"
+              ]
+            }
+          },
+          "images": [
+            {
+              "url_list": [
+                "https://media.example/1.jpg",
+                "https://media.example/1-copy.jpg"
+              ],
+              "download_url_list": [
+                "https://media.example/1-mark.jpg"
+              ]
+            },
+            {
+              "origin_url": "https://media.example/2.webp"
+            },
+            {
+              "url_list": [
+                "https://media.example/1.jpg"
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": "https://media.example/album.jpg",
+        "content_type": "image",
+        "image_count": 2,
+        "image_urls": [
+          "https://media.example/2.webp",
+          "https://media.example/1.jpg"
+        ],
+        "image_data": {
+          "image_urls": [
+            "https://media.example/2.webp",
+            "https://media.example/1.jpg"
+          ],
+          "image_urls_watermark": [
+            "https://media.example/1-mark.jpg"
+          ],
+          "image_count": 2,
+          "preview_url": "https://media.example/2.webp",
+          "is_live": false
+        }
+      }
+    },
+    {
+      "name": "live-video",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 2,
+          "images": [
+            {
+              "url_list": [
+                "https://media.example/still.jpg"
+              ],
+              "video": {
+                "play_addr": {
+                  "url_list": [
+                    "https://media.example/clip.mp4?x=1&watermark=on"
+                  ]
+                },
+                "download_addr": {
+                  "url_list": [
+                    "https://media.example/unused.mp4"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": "https://media.example/clip.mp4?x=1",
+        "content_type": "image",
+        "image_count": 1,
+        "image_urls": [
+          "https://media.example/clip.mp4?x=1"
+        ],
+        "image_data": {
+          "image_urls": [
+            "https://media.example/clip.mp4?x=1"
+          ],
+          "image_urls_watermark": [],
+          "image_count": 1,
+          "preview_url": "https://media.example/clip.mp4?x=1",
+          "is_live": true
+        }
+      }
+    },
+    {
+      "name": "live-download-fallback",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 68,
+          "images": [
+            {
+              "video": {
+                "download_addr": {
+                  "url_list": [
+                    "https://media.example/alt.mp4?x=2&logo_name=logo"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": "https://media.example/alt.mp4?x=2",
+        "content_type": "image",
+        "image_count": 1,
+        "image_urls": [
+          "https://media.example/alt.mp4?x=2"
+        ],
+        "image_data": {
+          "image_urls": [
+            "https://media.example/alt.mp4?x=2"
+          ],
+          "image_urls_watermark": [],
+          "image_count": 1,
+          "preview_url": "https://media.example/alt.mp4?x=2",
+          "is_live": true
+        }
+      }
+    },
+    {
+      "name": "animated-image",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 99,
+          "images": [
+            {
+              "gif_url": "https://media.example/motion.gif"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": "https://media.example/motion.gif",
+        "content_type": "image",
+        "image_count": 1,
+        "image_urls": [
+          "https://media.example/motion.gif"
+        ],
+        "image_data": {
+          "image_urls": [
+            "https://media.example/motion.gif"
+          ],
+          "image_urls_watermark": [],
+          "image_count": 1,
+          "preview_url": "https://media.example/motion.gif",
+          "is_live": true
+        }
+      }
+    },
+    {
+      "name": "download-only-image",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 68,
+          "images": [
+            {
+              "download_url_list": [
+                "https://media.example/mark.png"
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "aweme_id": null,
+        "desc": null,
+        "create_time": null,
+        "author_nickname": null,
+        "author_sec_uid": null,
+        "cover_url": "https://media.example/mark.png",
+        "content_type": "image",
+        "image_count": 1,
+        "image_urls": [
+          "https://media.example/mark.png"
+        ],
+        "image_data": {
+          "image_urls": [
+            "https://media.example/mark.png"
+          ],
+          "image_urls_watermark": [
+            "https://media.example/mark.png"
+          ],
+          "image_count": 1,
+          "preview_url": "https://media.example/mark.png",
+          "is_live": false
+        }
+      }
+    },
+    {
+      "name": "no-video",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 0,
+          "video": {
+            "cover": {
+              "url_list": [
+                "https://media.example/empty.jpg"
+              ]
+            }
+          }
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "empty-album",
+      "input": {
+        "aweme_detail": {
+          "aweme_type": 2,
+          "images": []
+        }
+      },
+      "expected": null
+    },
+    {
+      "name": "missing-detail",
+      "input": {
+        "aweme_detail": null
+      },
+      "expected": null
+    }
+  ],
+  "links": [
+    {
+      "input": "分享这条作品 https://www.douyin.com/video/7000000000000000001?from=share 复制",
+      "videoId": "7000000000000000001",
+      "secUid": null
+    },
+    {
+      "input": "douyin.com/video/12345",
+      "videoId": "12345",
+      "secUid": null
+    },
+    {
+      "input": "https://www.douyin.com/note/200002?from=app",
+      "videoId": "200002",
+      "secUid": null
+    },
+    {
+      "input": "https://www.douyin.com/aweme/detail/300003/",
+      "videoId": "300003",
+      "secUid": null
+    },
+    {
+      "input": "https://www.douyin.com/?video_id=400004",
+      "videoId": "400004",
+      "secUid": null
+    },
+    {
+      "input": "https://www.douyin.com/?from=share&aweme_id=500005",
+      "videoId": "500005",
+      "secUid": null
+    },
+    {
+      "input": "https://www.douyin.com/?note_id=600006&from=share",
+      "videoId": "600006",
+      "secUid": null
+    },
+    {
+      "input": "作者主页 https://www.douyin.com/user/MS4wDemo_A-1?from=share",
+      "videoId": null,
+      "secUid": "MS4wDemo_A-1"
+    },
+    {
+      "input": "douyin.com/user/MS4wDemo",
+      "videoId": null,
+      "secUid": "MS4wDemo"
+    },
+    {
+      "input": "https://www.douyin.com/?sec_uid=MS4wSample-1&from=share",
+      "videoId": null,
+      "secUid": "MS4wSample-1"
+    },
+    {
+      "input": "user/MS4wBare",
+      "videoId": null,
+      "secUid": "MS4wBare"
+    },
+    {
+      "input": "无可用链接",
+      "videoId": null,
+      "secUid": null
+    },
+    {
+      "input": "",
+      "videoId": null,
+      "secUid": null
+    }
+  ]
+}

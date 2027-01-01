@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="DouyinParse.Core.Tests" />
+    <ProjectReference Include="../DouyinParse.Core/DouyinParse.Core.csproj" />
+  </ItemGroup>
+</Project>

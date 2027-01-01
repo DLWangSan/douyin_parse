@@ -19,6 +19,11 @@ downloads/
 *.mp4
 
 # IDE
+.vs/
+bin/
+obj/
+TestResults/
+*.user
 .vscode/
 .idea/
 *.swp

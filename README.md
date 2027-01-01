@@ -1,5 +1,38 @@
 # 🎬 抖音无水印视频下载工具
 
+## v3 开发分支 · C# 解析核心
+
+本分支从 [v2.0.6](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6) 开始迁移，当前只提供 .NET 10 类库和命令行验证工具。使用桌面版请下载稳定版。下方的 Python 文档对应保留的 v2 代码。
+
+**链接识别和给定 JSON 的离线解析已通过对照测试。** 未登录的在线详情和主页列表请求实测返回 HTTP 403，尚未实现与 v2 等价的在线解析。v3 没有导入旧版 Cookie、请求签名或登录流程。
+
+安装 .NET 10 SDK 后，在仓库根目录运行以下命令。v3 的构建、测试和运行均不需要 Python。
+
+```powershell
+dotnet build DouyinParse.slnx -c Release
+dotnet test DouyinParse.slnx -c Release --no-build
+dotnet run --project tools/DouyinParse.Cli -c Release --no-build -- resolve "https://www.douyin.com/note/12345"
+'{"aweme_detail":{"aweme_id":"12345","video":{"play_addr":{"url_list":["https://media.example/clip.mp4"]}}}}' | dotnet run --project tools/DouyinParse.Cli -c Release --no-build -- file -
+```
+
+| 命令 | 作用 |
+|---|---|
+| `resolve <分享文本>` | 提取作品 ID 或作者标识，短链需要联网 |
+| `file <文件路径或 ->` | 离线读取详情、单个作品或分页 JSON，支持标准输入 |
+| `parse <作品链接>` / `meta <作品链接>` | 在线请求媒体详情或元数据 |
+| `list <主页或作品链接> [页数]` | 逐页输出作品链接，默认一页 |
+
+详情解析结果中的地址是候选地址，工具没有下载媒体或验证其可播放性。命令成功时退出码为 0，参数或文件错误为 2，网络或 HTTP 错误为 3，响应格式或内容错误为 4，用户中止为 130。
+
+- [解析核心](src/DouyinParse.Core) 包含链接、元数据、清晰度、图集和作者分页逻辑。通过 `IDouyinSource` 将数据获取与解析分开。
+- [HTTP 实现](src/DouyinParse.Infrastructure) 只向支持的站点发起普通请求，逐次校验短链跳转，拒绝访问时保留 HTTP 状态码。
+- [对照测试](tests/DouyinParse.Core.Tests) 使用 v2.0.6 对合成输入生成的 [基准结果](tests/DouyinParse.Core.Tests/Fixtures/legacy.json)，覆盖 13 组分享文本、12 组详情。其余用例离线模拟重定向、分页、错误和取消。
+- 图集按原始顺序保留每项首选媒体，完整 URL 相同才去重。旧版无序集合按成员比较，另行检查新版顺序和预览图。混合图集以 `image_data.items` 中每项的 `is_live` 为准。
+
+---
+
+## v2 稳定版说明
+
 > 纯Python实现，逆向算法突破反爬，无需浏览器自动化，高效稳定！
 
 ## 📢 重要更新
