@@ -56,6 +56,18 @@
                         <StackPanel><TextBlock Text="默认主页页数" Style="{StaticResource Section}"/><TextBlock Style="{StaticResource Note}" Text="每次最多解析 50 页，可在作品页临时调整" Margin="0,6,0,0"/></StackPanel>
                     </DockPanel>
                 </Border>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
+                        <Button x:Name="CheckButton" DockPanel.Dock="Right" Width="126" Click="CheckUpdates" Content="检查更新"/>
+                        <Button x:Name="ReleaseButton" DockPanel.Dock="Right" Style="{StaticResource Action}" Margin="0,0,12,0"
+                                Visibility="Collapsed" Click="ShowRelease" Content="查看发布页"/>
+                        <StackPanel Margin="0,0,12,0">
+                            <TextBlock Text="版本更新" Style="{StaticResource Section}"/>
+                            <TextBlock x:Name="UpdateStatus" Style="{StaticResource Note}" Margin="0,6,0,0" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
                 <TextBlock Text="设置自动保存在本机。下载记录仅在本次运行期间保留。" Style="{StaticResource Note}" Margin="0,21,0,0"/>
             </StackPanel>
             <StackPanel x:Name="Help" Visibility="Collapsed">

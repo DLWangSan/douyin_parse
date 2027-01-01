@@ -3,7 +3,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
-    <Version>3.0.0-preview.1</Version>
+    <Version>3.0.0</Version>
     <Product>Douyin Parse</Product>
     <ApplicationIcon>Assets/App.ico</ApplicationIcon>
   </PropertyGroup>

@@ -28,7 +28,7 @@
                     <RadioButton x:Name="SettingsTab" Style="{StaticResource Nav}" Tag="&#xE713;" Content="设置" Checked="Navigate"/>
                     <RadioButton x:Name="HelpTab" Style="{StaticResource Nav}" Tag="&#xE897;" Content="使用说明" Checked="Navigate"/>
                     <Border Height="1" Background="{DynamicResource Line}" Margin="10,14,10,16"/>
-                    <TextBlock Text="v3.0   ·   预览版" Foreground="{DynamicResource Faint}" Margin="15,0" FontSize="12"/>
+                    <TextBlock Text="{x:Static local:ReleaseCheck.VersionLabel}" Foreground="{DynamicResource Faint}" Margin="15,0" FontSize="12"/>
                 </StackPanel>
                 <StackPanel>
                     <TextBlock Text="工作区" Margin="15,0,0,8" Foreground="{DynamicResource Faint}" FontSize="12"/>
