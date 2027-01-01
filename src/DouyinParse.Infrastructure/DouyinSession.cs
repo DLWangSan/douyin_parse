@@ -12,6 +12,18 @@ public static class DouyinSession
     public const string CookieFileName = "douyin_cookie.txt";
     public const int MaxCookieBytes = 64 * 1024;
 
+    // Keep the transport exception and HTTP status intact. Only attach a flag, never the Cookie.
+    private static readonly object MissingLoginKey = new();
+
+    public static bool IsLoginMissing(Exception error) => error.Data[MissingLoginKey] is true;
+
+    internal static T WithLoginHint<T>(T error, string cookie) where T : Exception
+    {
+        if (!IsLoggedIn(ParsePairs(cookie)))
+            error.Data[MissingLoginKey] = true;
+        return error;
+    }
+
     public static bool IsLoggedIn(IEnumerable<KeyValuePair<string, string>> cookies) =>
         cookies.Any(c => string.Equals(c.Key, "sessionid", StringComparison.Ordinal) &&
                          !string.IsNullOrEmpty(c.Value));

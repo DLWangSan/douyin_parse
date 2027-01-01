@@ -61,9 +61,10 @@ public partial class MainWindow
         ParseOrCancel(sender, e);
     }
 
-    private void Notify(string text, bool error = false)
+    private void Notify(string text, bool error = false, bool offerLogin = false)
     {
         MessageBoxBar.Visibility = Visibility.Visible;
+        LoginAction.Visibility = VisibleWhen(offerLogin);
         MessageBoxBar.SetResourceReference(Border.BackgroundProperty, error ? "ErrorBG" : "TintLight");
         MessageIcon.Text = error ? "\uE7BA" : "\uE73E";
         MessageIcon.SetResourceReference(TextBlock.ForegroundProperty, error ? "Error" : "Accent");
@@ -71,6 +72,8 @@ public partial class MainWindow
     }
 
     private void HideMessage(object sender, RoutedEventArgs e) => MessageBoxBar.Visibility = Visibility.Collapsed;
+
+    private void LoginFromLibrary(object sender, RoutedEventArgs e) => StartQrLogin();
 
     private void ResetItems(bool samples = false)
     {
@@ -158,6 +161,11 @@ public partial class MainWindow
             if (count == 1) items[0].Selected = true;
         }
         catch (OperationCanceledException) { Notify($"已停止，本次读取 {count} 个作品。"); }
+        catch (LoginRequiredException ex)
+        {
+            Notify(ex.Message, error: true, offerLogin: true);
+            Options.SetLoginStatus("未登录，请扫码登录。");
+        }
         catch (Exception ex)
         {
             var text = ex switch

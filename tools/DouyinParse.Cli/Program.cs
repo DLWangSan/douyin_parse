@@ -65,6 +65,10 @@ catch (OperationCanceledException)
 {
     return Fail(ct.IsCancellationRequested ? "已取消。" : "请求超时。", ct.IsCancellationRequested ? 130 : 3);
 }
+catch (Exception ex) when (DouyinSession.IsLoginMissing(ex))
+{
+    return Fail($"未登录，请先登录抖音再重试。{ex.Message}", ex is HttpRequestException ? 3 : 4);
+}
 catch (HttpRequestException ex)
 {
     return Fail(ex.StatusCode is { } status ? $"接口请求失败，HTTP {(int)status}。" : "网络请求失败。", 3);

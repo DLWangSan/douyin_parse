@@ -184,10 +184,13 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
         {
             var error = new HttpRequestException($"接口请求失败，HTTP {(int)response.StatusCode}。", null,
                 response.StatusCode);
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                DouyinSession.WithLoginHint(error, session.Cookie);
             return new AttemptResult(null, response.StatusCode, body, error);
         }
         if (string.IsNullOrWhiteSpace(body))
-            return new AttemptResult(null, response.StatusCode, body, new InvalidDataException("接口返回了空响应。"));
+            return new AttemptResult(null, response.StatusCode, body,
+                DouyinSession.WithLoginHint(new InvalidDataException("接口返回了空响应。"), session.Cookie));
 
         JsonElement data;
         try

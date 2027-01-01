@@ -112,6 +112,7 @@
                     <Border Grid.Row="3" x:Name="MessageBoxBar" CornerRadius="6" Margin="0,0,0,12" Background="{DynamicResource TintLight}" Visibility="Collapsed">
                         <DockPanel Margin="12,2,5,2">
                             <Button DockPanel.Dock="Right" Style="{StaticResource Symbol}" Content="&#xE711;" FontSize="12" Click="HideMessage" ToolTip="关闭提示"/>
+                            <Button x:Name="LoginAction" DockPanel.Dock="Right" Style="{StaticResource Action}" Content="扫码登录" Click="LoginFromLibrary" Visibility="Collapsed" Margin="10,0,4,0"/>
                             <TextBlock Style="{StaticResource Glyph}" x:Name="MessageIcon" Margin="0,0,10,0" Foreground="{DynamicResource Accent}"/>
                             <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="0,6" AutomationProperties.LiveSetting="Polite"/>
                         </DockPanel>

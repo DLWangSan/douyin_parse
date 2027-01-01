@@ -345,6 +345,55 @@ public sealed class TransportTests
         Assert.Throws<InvalidDataException>(() => web.UpdateCookie("sessionid=abc\r\nX-Test: value"));
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.Unauthorized, null, true)]
+    [InlineData(HttpStatusCode.Forbidden, SampleCookie, true)]
+    [InlineData(HttpStatusCode.Unauthorized, "sessionid=offline", false)]
+    [InlineData(HttpStatusCode.Forbidden, "sessionid=offline", false)]
+    [InlineData(HttpStatusCode.NotFound, null, false)]
+    [InlineData(HttpStatusCode.InternalServerError, null, false)]
+    public async Task LoginHintPreservesHttpErrorAndRequiresMissingSession(
+        HttpStatusCode status, string? cookie, bool expected)
+    {
+        var handler = new ReplayHandler(new HttpResponseMessage(status), new HttpResponseMessage(status))
+        {
+            ExpectedCookies = [cookie, cookie]
+        };
+        using var web = new DouyinWebSource(handler, cookie);
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => web.GetPostsAsync("Author", 0, 20, default));
+        Assert.Equal(status, error.StatusCode);
+        Assert.Equal(expected, DouyinSession.IsLoginMissing(error));
+    }
+
+    [Fact]
+    public async Task BlankResponseHintReflectsSessionAtRequestTimeAndAllowsAnonymousSuccess()
+    {
+        const string loggedIn = "sessionid=offline";
+        var handler = new ReplayHandler(Json(""), Json(" \t"), Json(""), Json(" \t"), Json(Detail))
+        {
+            ExpectedCookies = [null, null, loggedIn, loggedIn, null]
+        };
+        using var web = new DouyinWebSource(handler);
+        var guestError = await Assert.ThrowsAsync<InvalidDataException>(() => web.GetPostsAsync("Author", 0, 20, default));
+        web.UpdateCookie(loggedIn);
+        var sessionError = await Assert.ThrowsAsync<InvalidDataException>(() => web.GetPostsAsync("Author", 0, 20, default));
+        web.UpdateCookie("");
+
+        Assert.True(DouyinSession.IsLoginMissing(guestError));
+        Assert.False(DouyinSession.IsLoginMissing(sessionError));
+        var detail = await web.GetDetailAsync("123", default);
+        Assert.Equal("123", detail.GetProperty("aweme_detail").GetProperty("aweme_id").GetString());
+    }
+
+    [Fact]
+    public async Task NonblankApiErrorDoesNotSuggestLogin()
+    {
+        const string failure = """{"status_code":1}""";
+        using var web = new DouyinWebSource(new ReplayHandler(Json(failure), Json(failure)));
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() => web.GetPostsAsync("Author", 0, 20, default));
+        Assert.False(DouyinSession.IsLoginMissing(error));
+    }
+
     [Fact]
     public async Task CancellationStopsBeforeAnotherRequest()
     {

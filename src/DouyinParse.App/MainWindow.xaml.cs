@@ -143,6 +143,8 @@ public partial class MainWindow : Window
                 Options.SetLoginStatus("登录成功并已保存，但当前设置了 DOUYIN_COOKIE，重启后仍会优先使用该环境变量。");
             else
                 Options.SetLoginStatus("登录成功，Cookie 已保存到 douyin_cookie.txt。");
+            if (MessageBoxBar.Visibility == Visibility.Visible && LoginAction.Visibility == Visibility.Visible)
+                Notify(saved ? "已登录，请点击“解析链接”重试。" : "本次登录已生效，但未能保存。请重新解析。");
         }
         else
         {

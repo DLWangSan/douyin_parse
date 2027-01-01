@@ -3,8 +3,12 @@ using System.Net.Http;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 using DouyinParse.Core;
+using DouyinParse.Infrastructure;
 
 namespace DouyinParse.App;
+
+internal sealed class LoginRequiredException(Exception cause)
+    : Exception("未登录，请扫码登录后重新解析。", cause);
 
 internal sealed class LibraryService(IDouyinSource source)
 {
@@ -88,6 +92,10 @@ internal sealed class LibraryService(IDouyinSource source)
             var result = await action();
             ct.ThrowIfCancellationRequested();
             return result;
+        }
+        catch (Exception error) when (DouyinSession.IsLoginMissing(error))
+        {
+            throw new LoginRequiredException(error);
         }
         catch (OperationCanceledException error) when (!ct.IsCancellationRequested)
         {
