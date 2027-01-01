@@ -112,6 +112,7 @@ public partial class MainWindow
     private void SetBusy(bool busy)
     {
         ClearButton.IsEnabled = ImportButton.IsEnabled = AuthorMode.IsEnabled = Pages.IsEnabled = !busy;
+        Options.SetBusy(busy);
         Link.IsReadOnly = busy;
         ClearLink.IsEnabled = PasteButton.IsEnabled = !busy;
         Busy.Visibility = VisibleWhen(busy);

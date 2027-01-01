@@ -315,6 +315,37 @@ public sealed class TransportTests
     }
 
     [Fact]
+    public async Task UpdateCookieAppliesToSubsequentRequestsWithoutRestart()
+    {
+        var handler = new ReplayHandler(Json(Detail), Json(Detail), Json(Detail))
+        {
+            ExpectedCookies = [null, "sessionid=abc; UIFID=u-new; s_v_web_id=fp-new", null]
+        };
+        using var web = new DouyinWebSource(handler);
+
+        await web.GetDetailAsync("123", default);
+        Assert.False(handler.Headers[0].ContainsKey("uifid"));
+        Assert.DoesNotContain("uifid=", handler.Requests[0]);
+
+        web.UpdateCookie("sessionid=abc; UIFID=u-new; s_v_web_id=fp-new");
+        await web.GetDetailAsync("123", default);
+        Assert.Equal("u-new", handler.Headers[1]["uifid"]);
+        Assert.Contains("&aweme_id=123&uifid=u-new&verifyFp=fp-new&fp=fp-new&a_bogus=", handler.Requests[1]);
+
+        web.UpdateCookie("");
+        await web.GetDetailAsync("123", default);
+        Assert.False(handler.Headers[2].ContainsKey("uifid"));
+        Assert.DoesNotContain("uifid=", handler.Requests[2]);
+    }
+
+    [Fact]
+    public void UpdateCookieRejectsInvalidCookie()
+    {
+        using var web = new DouyinWebSource(new ReplayHandler());
+        Assert.Throws<InvalidDataException>(() => web.UpdateCookie("sessionid=abc\r\nX-Test: value"));
+    }
+
+    [Fact]
     public async Task CancellationStopsBeforeAnotherRequest()
     {
         using var stop = new CancellationTokenSource();

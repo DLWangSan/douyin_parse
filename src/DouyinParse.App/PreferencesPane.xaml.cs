@@ -10,6 +10,7 @@ public partial class PreferencesPane : UserControl
     internal event Action<bool>? Changed;
     internal event Action? Browse;
     internal event Action? Demo;
+    internal event Action? Login;
 
     public PreferencesPane() => InitializeComponent();
 
@@ -43,6 +44,11 @@ public partial class PreferencesPane : UserControl
         Changed?.Invoke(sender == DefaultPages);
     }
 
+    internal void SetLoginStatus(string text) => LoginStatus.Text = text;
+
+    internal void SetBusy(bool busy) => LoginButton.IsEnabled = !busy;
+
     private void ChangeFolder(object sender, RoutedEventArgs e) => Browse?.Invoke();
     private void RunSample(object sender, RoutedEventArgs e) => Demo?.Invoke();
+    private void StartLogin(object sender, RoutedEventArgs e) => Login?.Invoke();
 }

@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using DouyinParse.Core;
+using DouyinParse.Infrastructure;
 using Microsoft.Win32;
 
 namespace DouyinParse.App;
@@ -14,6 +15,7 @@ public partial class MainWindow : Window
 {
     private readonly IDouyinSource source;
     private readonly LibraryService libraryService;
+    private readonly string cookiePath = Path.GetFullPath(DouyinSession.CookieFileName);
     private readonly Preferences settings = Preferences.Load();
     private readonly DownloadQueue queue = new(Samples.Open);
     private bool shuttingDown;
@@ -32,6 +34,7 @@ public partial class MainWindow : Window
         Options.Initialize(settings);
         Options.Browse += ChooseDirectory;
         Options.Demo += LoadSamples;
+        Options.Login += StartQrLogin;
         Options.Changed += pagesChanged =>
         {
             ApplyTheme();
@@ -107,6 +110,46 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         Destination.Text = Options.Folder.Text = settings.DirectoryPath = dialog.FolderName;
         SaveSettings();
+    }
+
+    private void StartQrLogin()
+    {
+        if (parsing is not null)
+        {
+            Options.SetLoginStatus("请先等待当前解析完成或取消解析，再扫码登录。");
+            return;
+        }
+
+        var login = new QrLoginWindow { Owner = this };
+        if (login.ShowDialog() != true || string.IsNullOrEmpty(login.Cookie))
+            return;
+
+        var cookie = login.Cookie!;
+        var saved = true;
+        try { DouyinSession.Save(cookiePath, cookie); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException) { saved = false; }
+
+        if (source is DouyinWebSource web)
+        {
+            try { web.UpdateCookie(cookie); }
+            catch (InvalidDataException)
+            {
+                Options.SetLoginStatus("登录信息无效，请重试扫码登录。");
+                return;
+            }
+            if (!saved)
+                Options.SetLoginStatus("登录成功，本次运行已生效，但无法写入 douyin_cookie.txt。");
+            else if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DOUYIN_COOKIE")))
+                Options.SetLoginStatus("登录成功并已保存，但当前设置了 DOUYIN_COOKIE，重启后仍会优先使用该环境变量。");
+            else
+                Options.SetLoginStatus("登录成功，Cookie 已保存到 douyin_cookie.txt。");
+        }
+        else
+        {
+            Options.SetLoginStatus(saved
+                ? "登录成功，Cookie 已保存，将在下次启动时生效。"
+                : "登录成功，但无法写入 douyin_cookie.txt。");
+        }
     }
 
     private void OpenFolder(object sender, RoutedEventArgs e)

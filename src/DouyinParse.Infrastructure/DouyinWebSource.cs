@@ -17,11 +17,7 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
 {
     private const string Api = "https://www.douyin.com/aweme/v1/web/aweme/";
     private const string HomeReferer = "https://www.douyin.com/";
-    private const string UserAgent =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
-        "(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
     private const int MaxRedirects = 5;
-    private const int MaxCookieBytes = 64 * 1024;
 
     private static readonly (string Key, string Value)[] BaseParams =
     [
@@ -45,16 +41,23 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
     ];
 
     private readonly HttpClient client;
-    private readonly Lazy<string> cookie;
+    private volatile Lazy<string> cookie;
     private readonly ABogus abogus = new();
-    private readonly XBogus xbogus = new(UserAgent);
+    private readonly XBogus xbogus = new(DouyinSession.UserAgent);
 
     public DouyinWebSource() : this(CreateHandler(), LocalSession()) { }
 
     public DouyinWebSource(string? cookie) : this(CreateHandler(), cookie) { }
 
     internal DouyinWebSource(HttpMessageHandler handler, string? cookie = null)
-        : this(handler, new Lazy<string>(() => CleanCookie(cookie ?? ""))) { }
+        : this(handler, new Lazy<string>(() => DouyinSession.Normalize(cookie ?? ""))) { }
+
+    /// <summary>Replaces the session for subsequent API requests, e.g. after a successful QR login.</summary>
+    public void UpdateCookie(string? cookie)
+    {
+        var value = DouyinSession.Normalize(cookie);
+        this.cookie = new Lazy<string>(() => value);
+    }
 
     private DouyinWebSource(HttpMessageHandler handler, Lazy<string> cookie)
     {
@@ -80,7 +83,7 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
             if (uri.Scheme == Uri.UriSchemeHttp)
                 uri = new UriBuilder(uri) { Scheme = Uri.UriSchemeHttps, Port = -1 }.Uri;
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+            request.Headers.TryAddWithoutValidation("User-Agent", DouyinSession.UserAgent);
             request.Headers.TryAddWithoutValidation("Referer", HomeReferer);
             using var response = await client.SendAsync(request, cancellationToken).ConfigureAwait(false);
             if (response.StatusCode is HttpStatusCode.Moved or HttpStatusCode.Found or HttpStatusCode.SeeOther
@@ -209,7 +212,7 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
     private static HttpRequestMessage CreateRequest(string url, string referer, SessionContext session)
     {
         var request = new HttpRequestMessage(HttpMethod.Get, new Uri(url));
-        request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+        request.Headers.TryAddWithoutValidation("User-Agent", DouyinSession.UserAgent);
         request.Headers.TryAddWithoutValidation("Accept", "application/json, text/plain, */*");
         request.Headers.TryAddWithoutValidation("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8");
         request.Headers.TryAddWithoutValidation("Referer", referer);
@@ -255,14 +258,8 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
     private static SessionContext ParseSession(string cookie)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var part in cookie.Split(';'))
-        {
-            var segment = part.Trim();
-            var separator = segment.IndexOf('=');
-            if (separator <= 0)
-                continue;
-            values[segment[..separator].Trim()] = segment[(separator + 1)..].Trim();
-        }
+        foreach (var pair in DouyinSession.ParsePairs(cookie))
+            values[pair.Key] = pair.Value;
 
         if (!values.TryGetValue("UIFID", out var uifid) || uifid.Length == 0)
             values.TryGetValue("UIFID_TEMP", out uifid);
@@ -281,14 +278,14 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
     internal static string LoadCookie(string? environment, string path)
     {
         if (!string.IsNullOrWhiteSpace(environment))
-            return CleanCookie(environment);
+            return DouyinSession.Normalize(environment);
         try
         {
             using var file = File.OpenRead(path);
-            if (file.Length > MaxCookieBytes)
+            if (file.Length > DouyinSession.MaxCookieBytes)
                 throw new InvalidDataException("Cookie 文件过大，请检查文件内容。");
             using var reader = new StreamReader(file, Encoding.UTF8);
-            return CleanCookie(reader.ReadToEnd());
+            return DouyinSession.Normalize(reader.ReadToEnd());
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -298,14 +295,6 @@ public sealed class DouyinWebSource : IDouyinSource, IDisposable
         {
             throw new InvalidDataException("无法读取 douyin_cookie.txt，请检查文件权限并重启程序。", ex);
         }
-    }
-
-    private static string CleanCookie(string text)
-    {
-        var value = text.TrimStart('\uFEFF').Trim();
-        if (value.Length > MaxCookieBytes || value.Any(c => c is < ' ' or > '~'))
-            throw new InvalidDataException("Cookie 必须是单行 ASCII 文本，请检查后重启程序。");
-        return value;
     }
 
     private static SocketsHttpHandler CreateHandler() => new()

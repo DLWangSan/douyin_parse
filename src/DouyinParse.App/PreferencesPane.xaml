@@ -27,6 +27,16 @@
                 </Border>
                 <Border Style="{StaticResource Setting}">
                     <DockPanel>
+                        <Button x:Name="LoginButton" Content="扫码登录" DockPanel.Dock="Right" Click="StartLogin" Width="126" VerticalAlignment="Top"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="抖音登录" Style="{StaticResource Section}"/>
+                            <TextBlock Style="{StaticResource Note}" TextWrapping="Wrap" Text="打开内置浏览器扫码登录，成功后写入启动目录的 douyin_cookie.txt，并在本次运行立即生效。" Margin="0,6,0,0"/>
+                            <TextBlock x:Name="LoginStatus" Style="{StaticResource Note}" TextWrapping="Wrap" Text="尚未扫码登录，可使用本地 Cookie 或扫码登录。" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
                         <Button Content="更改文件夹" DockPanel.Dock="Right" Click="ChangeFolder" Width="126"/>
                         <StackPanel Margin="0,0,16,0">
                             <TextBlock Text="下载位置" Style="{StaticResource Section}"/>
@@ -51,7 +61,7 @@
             <StackPanel x:Name="Help" Visibility="Collapsed">
                 <TextBlock Text="使用说明" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,20"/>
                 <Border Background="{DynamicResource TintLight}" CornerRadius="8" Padding="16,12">
-                    <TextBlock Style="{StaticResource HelpNote}" Margin="0" Foreground="{DynamicResource Text}" Text="首次在线读取作品或主页时，优先使用环境变量 DOUYIN_COOKIE，其次读取启动工作目录中的 douyin_cookie.txt。修改后请重启应用。请勿分享 Cookie 文件。"/>
+                    <TextBlock Style="{StaticResource HelpNote}" Margin="0" Foreground="{DynamicResource Text}" Text="可在“设置”中点击“扫码登录”，登录成功后立即生效并写入启动工作目录的 douyin_cookie.txt。也可以手动提供本地 Cookie：首次在线读取作品或主页时优先使用环境变量 DOUYIN_COOKIE，其次读取 douyin_cookie.txt。请勿分享 Cookie 文件。"/>
                 </Border>
                 <Border Style="{StaticResource Setting}">
                     <StackPanel>
