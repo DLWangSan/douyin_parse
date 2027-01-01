@@ -193,6 +193,18 @@ dy_cursor/
 
 ## 🐛 常见问题
 
+### Q: Windows 解析时弹出 `OPENSSL_Uplink(...,08): no OPENSSL_Applink`
+**A:** 请升级到 [v2.0.6](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6) 或更高版本。已确认旧版 EXE 在设置了 `SSLKEYLOGFILE` 环境变量时可触发此错误，无需为此额外安装 OpenSSL。
+
+如需临时使用 v2.0.5，请在 EXE 所在目录打开命令提示符（cmd），依次运行以下命令。精简版请将文件名中的 `full` 改为 `slim`。
+
+```bat
+set "SSLKEYLOGFILE="
+douyin_app_full_v2.0.5.exe
+```
+
+这只影响当前命令窗口和从中启动的程序，关闭窗口后无需恢复系统设置。
+
 ### Q: 提示"未找到视频"或"解析失败"
 **A:** 
 - 检查Cookie是否有效（可能已过期）
@@ -217,6 +229,9 @@ dy_cursor/
 - 尝试减少最大页数
 
 ## 📝 更新日志
+
+### v2.0.6 (2027-01-01) - 修复 Windows 打包版解析崩溃
+- 完整版和精简版在启动时忽略继承的 `SSLKEYLOGFILE`，修复创建 HTTPS 连接时可能出现的 [OpenSSL 弹窗和退出问题](https://github.com/DLWangSan/douyin_parse/issues/19)。HTTPS 证书校验保持启用。
 
 ### v2.0.5 (2026-11-05) - 修复解析 403 + 可见浏览器登录 🔧
 - 🔧 **解析修复**：自动从 Cookie 携带 `UIFID` / `verifyFp`，解决 `ArgusSecurityPlugin Uifid Not Found`

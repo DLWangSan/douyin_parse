@@ -8,6 +8,11 @@ import re
 import sys
 from datetime import datetime
 
+# Windows 打包版没有 python.exe 提供的 OPENSSL_Applink。
+# 在导入 requests 前，仅在本进程中禁用 TLS 密钥日志，避免创建 SSLContext 时崩溃。
+if sys.platform == "win32" and getattr(sys, "frozen", False):
+    os.environ.pop("SSLKEYLOGFILE", None)
+
 import requests
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtGui import QPixmap
@@ -771,7 +776,7 @@ class MainWindow(QMainWindow):
         self.parser.set_cookie(self.config.get("cookie"))
         self.save_dir = self.config.get("save_dir", DEFAULT_SAVE_DIR)
 
-        self.setWindowTitle("抖音无水印解析器 v2.0.5")
+        self.setWindowTitle("抖音无水印解析器 v2.0.6")
         self.setMinimumSize(1200, 760)
 
         tabs = QTabWidget()
