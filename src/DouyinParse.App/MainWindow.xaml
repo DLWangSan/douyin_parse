@@ -1,0 +1,233 @@
+<Window x:Class="DouyinParse.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:DouyinParse.App"
+    Title="Douyin Parse" Width="1180" Height="786" MinHeight="600" MinWidth="990"
+    WindowStartupLocation="CenterScreen" Icon="Assets/App.ico" FontSize="14"
+    FontFamily="Microsoft YaHei UI, Segoe UI" Foreground="{DynamicResource Ink}" Background="{DynamicResource Surface}"
+    TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True"
+    AllowDrop="True" PreviewDragOver="DragFiles" PreviewDrop="DropFiles" PreviewKeyDown="Shortcuts"
+    StateChanged="WindowStateChanged" Closing="CheckClose" Closed="Cleanup">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Frame" Background="{DynamicResource Surface}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,0">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,23,0,45">
+                    <Border Width="34" Height="34" CornerRadius="8">
+                        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#4486FF" Offset="0"/><GradientStop Color="#194AD9" Offset="1"/>
+                        </LinearGradientBrush></Border.Background>
+                        <Path Data="M17,7.5 V20.5 M11,15 L17,21 23,15 M9,26.5 H25" Stroke="White" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                    </Border>
+                    <TextBlock Text="Douyin Parse" FontSize="18" FontFamily="Segoe UI" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,1"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,18">
+                    <RadioButton x:Name="SettingsTab" Style="{StaticResource Nav}" Tag="&#xE713;" Content="设置" Checked="Navigate"/>
+                    <RadioButton x:Name="HelpTab" Style="{StaticResource Nav}" Tag="&#xE897;" Content="使用说明" Checked="Navigate"/>
+                    <Border Height="1" Background="{DynamicResource Line}" Margin="10,14,10,16"/>
+                    <TextBlock Text="v3.0   ·   预览版" Foreground="{DynamicResource Faint}" Margin="15,0" FontSize="12"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="工作区" Margin="15,0,0,8" Foreground="{DynamicResource Faint}" FontSize="12"/>
+                    <RadioButton x:Name="LibraryTab" Style="{StaticResource Nav}" Tag="&#xE71B;" Content="作品解析" Checked="Navigate"/>
+                    <TextBlock Text="下载管理" Margin="15,28,0,8" Foreground="{DynamicResource Faint}" FontSize="12"/>
+                    <RadioButton x:Name="ActiveTab" Style="{StaticResource Nav}" Tag="&#xE896;" Checked="Navigate">
+                        <DockPanel><TextBlock x:Name="ActiveCount" DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Center"/><TextBlock Text="下载队列"/></DockPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="CompleteTab" Style="{StaticResource Nav}" Tag="&#xE73E;" Checked="Navigate">
+                        <DockPanel><TextBlock x:Name="FinishedCount" DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Center"/><TextBlock Text="已完成"/></DockPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="FailedTab" Style="{StaticResource Nav}" Tag="&#xEA39;" Checked="Navigate">
+                        <DockPanel><TextBlock x:Name="FailedCount" DockPanel.Dock="Right" FontSize="13" VerticalAlignment="Center"/><TextBlock Text="未完成"/></DockPanel>
+                    </RadioButton>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="36"/><RowDefinition/></Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="Minimize" ToolTip="最小化" AutomationProperties.Name="最小化"/>
+                <Button Style="{StaticResource Caption}" x:Name="MaxButton" Content="&#xE922;" Click="Maximize" ToolTip="最大化" AutomationProperties.Name="最大化或还原"/>
+                <Button Style="{StaticResource Caption}" Content="&#xE8BB;" Click="CloseWindow" ToolTip="关闭" Tag="Close" AutomationProperties.Name="关闭"/>
+            </StackPanel>
+            <Grid Grid.Row="1" Margin="34,16,34,0">
+                <Grid x:Name="Library">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel>
+                        <Button x:Name="ImportButton" DockPanel.Dock="Right" Click="ImportFiles" ToolTip="打开作品详情或主页列表 JSON（Ctrl+O）">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" Margin="0,0,8,0"/>
+                                <TextBlock Text="导入 JSON" FontSize="13"/>
+                            </StackPanel>
+                        </Button>
+                        <TextBlock FontSize="24" FontWeight="SemiBold" Text="作品解析" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,23,0,0">
+                        <Button DockPanel.Dock="Right" Margin="12,0,0,0" Width="116" Height="46" Style="{StaticResource Primary}" x:Name="ParseButton" Click="ParseOrCancel">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Glyph}" x:Name="ParseGlyph" Text="&#xE721;" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="ParseLabel" Text="解析链接"/>
+                            </StackPanel>
+                        </Button>
+                        <Border CornerRadius="7" BorderThickness="1" Height="46" Background="{DynamicResource Surface}">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderSoft}"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <DockPanel Margin="15,0,6,0">
+                                <TextBlock Text="&#xE71B;" Style="{StaticResource Glyph}" Foreground="{DynamicResource Faint}" FontSize="18" Margin="0,0,11,0"/>
+                                <Button x:Name="PasteButton" DockPanel.Dock="Right" Style="{StaticResource Flat}" Click="Paste" ToolTip="粘贴剪贴板内容" Padding="10,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE77F;" Margin="0,0,6,0" FontSize="14"/>
+                                        <TextBlock Text="粘贴" FontSize="13"/>
+                                    </StackPanel>
+                                </Button>
+                                <Border DockPanel.Dock="Right" Width="1" Height="18" Background="{DynamicResource Line}" Margin="6,0,2,0"/>
+                                <Button DockPanel.Dock="Right" x:Name="ClearLink" Style="{StaticResource Symbol}" FontSize="12" Content="&#xE711;" Visibility="Collapsed" Click="ClearInput" ToolTip="清空输入"/>
+                                <Grid>
+                                    <TextBlock Text="粘贴抖音分享文本、作品链接或作者主页" x:Name="Placeholder" VerticalAlignment="Center" IsHitTestVisible="False" Margin="2,0,0,0" Foreground="{DynamicResource Faint}"/>
+                                    <TextBox x:Name="Link" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Ink}" VerticalContentAlignment="Center"
+                                        CaretBrush="{DynamicResource Accent}" Padding="0" TextChanged="LinkChanged" KeyDown="SubmitOnEnter" AutomationProperties.Name="作品链接"/>
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                    </DockPanel>
+                    <DockPanel Grid.Row="2" Margin="0,12,0,19" Height="34">
+                        <CheckBox x:Name="AuthorMode" Content="同时解析作者主页" ToolTip="从单个作品查找该作者的其他作品"/>
+                        <Border Width="1" Height="15" Margin="13,0,20,0" Background="{DynamicResource Line}"/>
+                        <TextBlock Text="主页页数" Style="{StaticResource Note}" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="Pages" Width="68" Height="28" AutomationProperties.Name="主页解析页数"/>
+                        <Button Style="{StaticResource Action}" x:Name="ClearButton" Content="清空结果" Click="ClearItems" HorizontalAlignment="Right" Visibility="Collapsed"/>
+                    </DockPanel>
+                    <Border Grid.Row="3" x:Name="MessageBoxBar" CornerRadius="6" Margin="0,0,0,12" Background="{DynamicResource TintLight}" Visibility="Collapsed">
+                        <DockPanel Margin="12,2,5,2">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Symbol}" Content="&#xE711;" FontSize="12" Click="HideMessage" ToolTip="关闭提示"/>
+                            <TextBlock Style="{StaticResource Glyph}" x:Name="MessageIcon" Margin="0,0,10,0" Foreground="{DynamicResource Accent}"/>
+                            <TextBlock x:Name="Message" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" Margin="0,6" AutomationProperties.LiveSetting="Polite"/>
+                        </DockPanel>
+                    </Border>
+                    <Grid Grid.Row="4">
+                        <Border Height="1" VerticalAlignment="Top" Background="{DynamicResource Line}"/>
+                        <StackPanel x:Name="Welcome" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,22">
+                            <ContentControl Content="{StaticResource Landscape}" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="EmptyTitle" Text="从一条链接开始" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,13,0,7"/>
+                            <TextBlock x:Name="EmptyDetail" Text="支持视频、图集和作者主页，也可拖入 JSON 文件" Style="{StaticResource Note}" HorizontalAlignment="Center"/>
+                            <Button x:Name="SampleButton" Style="{StaticResource Action}" HorizontalAlignment="Center" Click="ShowSamples" Margin="0,12,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="载入示例作品"/>
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE72A;" FontSize="12" Margin="7,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <DockPanel x:Name="Results" Visibility="Collapsed">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,14,0,11">
+                                <TextBlock Text="解析结果" Style="{StaticResource Section}"/>
+                                <TextBlock x:Name="ResultCount" Style="{StaticResource Note}" Margin="10,0,0,0"/>
+                                <TextBlock x:Name="SampleBadge" Text="离线示例" FontSize="12" Foreground="{DynamicResource Accent}" Margin="12,0,0,0" VerticalAlignment="Center" Visibility="Collapsed"/>
+                                <ComboBox x:Name="KindFilter" SelectionChanged="FilterChanged" DockPanel.Dock="Right" Width="111" AutomationProperties.Name="类型筛选"/>
+                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,0,14,0">
+                                    <TextBlock Text="批量画质" Style="{StaticResource Note}" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="QualityFilter" Width="112" SelectionChanged="BulkQuality" AutomationProperties.Name="批量画质" ToolTip="应用到当前列表。没有该画质时使用最高码率"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{DynamicResource Subtle}" CornerRadius="5" Height="37">
+                                <Grid x:Name="WorkHeader" Margin="13,0,12,0" HorizontalAlignment="Left">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="37"/><ColumnDefinition Width="*"/><ColumnDefinition Width="91"/>
+                                        <ColumnDefinition Width="0.78*" MinWidth="174"/><ColumnDefinition Width="105"/><ColumnDefinition Width="37"/>
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox x:Name="SelectAll" Click="ToggleAll" ToolTip="全选当前列表" AutomationProperties.Name="全选"/>
+                                    <TextBlock Grid.Column="1" Style="{StaticResource Note}" Text="作品"/>
+                                    <TextBlock Grid.Column="2" Style="{StaticResource Note}" Text="类型"/>
+                                    <TextBlock Grid.Column="3" Style="{StaticResource Note}" Text="画质 / 数量" Margin="4,0,0,0"/>
+                                    <TextBlock Grid.Column="4" Style="{StaticResource Note}" Text="发布日期" Margin="9,0,0,0"/>
+                                </Grid>
+                            </Border>
+                            <Grid>
+                                <ListBox x:Name="Works" AutomationProperties.Name="作品列表" ScrollViewer.ScrollChanged="AlignHeader">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border x:Name="Band" Background="Transparent" Padding="13,0,12,0" Height="81">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="37"/><ColumnDefinition Width="*"/><ColumnDefinition Width="91"/>
+                                                        <ColumnDefinition Width="0.78*" MinWidth="174"/><ColumnDefinition Width="105"/><ColumnDefinition Width="37"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <CheckBox IsChecked="{Binding Selected,Mode=TwoWay}" AutomationProperties.Name="{Binding Title}"/>
+                                                    <DockPanel Grid.Column="1" Margin="0,0,14,0" VerticalAlignment="Center" MouseLeftButtonUp="ToggleRow" Cursor="Hand">
+                                                        <Grid Width="90" Height="52" Margin="0,0,13,0" Background="{DynamicResource ArtBase}">
+                                                            <Grid.Clip><RectangleGeometry Rect="0,0,90,52" RadiusX="5" RadiusY="5"/></Grid.Clip>
+                                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xEB9F;" FontSize="20" HorizontalAlignment="Center" Foreground="{DynamicResource Faint}"/>
+                                                            <local:Thumbnail Address="{Binding CoverUrl}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                                                            <TextBlock Text="{Binding Author}" Style="{StaticResource Note}" FontSize="12" Margin="0,7,0,0"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock x:Name="MediaIcon" Style="{StaticResource Glyph}" Text="&#xE714;" FontSize="14" Margin="0,0,6,0" Foreground="{DynamicResource AccentIcon}"/>
+                                                        <TextBlock Style="{StaticResource Note}" Text="{Binding Kind}"/>
+                                                    </StackPanel>
+                                                    <ComboBox x:Name="QualityPicker" Grid.Column="3" ItemsSource="{Binding Options}" SelectedItem="{Binding Chosen,Mode=TwoWay}"
+                                                        Margin="0,0,9,0" ToolTip="{Binding Summary}" AutomationProperties.Name="画质">
+                                                        <ComboBox.ItemTemplate><DataTemplate>
+                                                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                                        </DataTemplate></ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <TextBlock x:Name="QualityText" Grid.Column="3" Visibility="Collapsed" Text="{Binding Chosen.Caption}" Style="{StaticResource Note}" Foreground="{DynamicResource Text}" ToolTip="{Binding Summary}" Margin="4,0,9,0"/>
+                                                    <TextBlock Grid.Column="4" Style="{StaticResource Note}" Text="{Binding Published}" Margin="9,0,0,0" FontSize="13"/>
+                                                    <Button Grid.Column="5" Content="&#xE712;" Style="{StaticResource Symbol}" Click="ItemActions" ToolTip="更多操作" AutomationProperties.Name="更多操作"/>
+                                                </Grid>
+                                            </Border>
+                                            <DataTemplate.Triggers>
+                                                <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="Band" Property="Background" Value="{DynamicResource TintLight}"/></DataTrigger>
+                                                <DataTrigger Binding="{Binding IsAlbum}" Value="True">
+                                                    <Setter TargetName="MediaIcon" Property="Text" Value="&#xEB9F;"/>
+                                                    <Setter TargetName="MediaIcon" Property="Foreground" Value="{DynamicResource Album}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Options.Count}" Value="1">
+                                                    <Setter TargetName="QualityPicker" Property="Visibility" Value="Collapsed"/>
+                                                    <Setter TargetName="QualityText" Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </DataTemplate.Triggers>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock x:Name="NoMatch" Text="没有符合筛选条件的作品" Style="{StaticResource Note}" HorizontalAlignment="Center" Visibility="Collapsed"/>
+                            </Grid>
+                        </DockPanel>
+                        <ProgressBar x:Name="Busy" Height="2" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Blue}" VerticalAlignment="Top" IsIndeterminate="True" Visibility="Collapsed"/>
+                    </Grid>
+                    <Border Grid.Row="5" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,17">
+                        <DockPanel>
+                            <Button x:Name="DownloadButton" Style="{StaticResource Primary}" DockPanel.Dock="Right" IsEnabled="False" Click="StartDownload">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" Margin="0,0,8,0"/><TextBlock Text="下载选中" x:Name="DownloadText"/></StackPanel>
+                            </Button>
+                            <TextBlock DockPanel.Dock="Right" x:Name="SelectedCount" Margin="16,0,16,0" Style="{StaticResource Note}"/>
+                            <TextBlock Style="{StaticResource Glyph}" Foreground="{DynamicResource Faint}" Text="&#xE8B7;" Margin="0,0,9,0"/>
+                            <TextBlock Style="{StaticResource Note}" Text="保存到" Margin="0,0,7,0"/>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="10,0,0,0">
+                                <Button Content="更改" Click="PickFolder" Style="{StaticResource Action}" ToolTip="更改保存目录"/>
+                                <Button Content="&#xED25;" Style="{StaticResource Symbol}" Click="OpenFolder" ToolTip="打开保存目录"/>
+                            </StackPanel>
+                            <TextBlock x:Name="Destination" Style="{StaticResource Note}" Foreground="{DynamicResource Text}" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+                <local:TransfersPane x:Name="Transfers" Visibility="Collapsed"/>
+                <local:PreferencesPane x:Name="Options" Visibility="Collapsed"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

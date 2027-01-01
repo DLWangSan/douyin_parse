@@ -1,0 +1,79 @@
+<UserControl x:Class="DouyinParse.App.PreferencesPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Foreground="{DynamicResource Ink}">
+    <UserControl.Resources>
+        <Style x:Key="Setting" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,20"/>
+        </Style>
+        <Style x:Key="HelpNote" TargetType="TextBlock" BasedOn="{StaticResource Note}">
+            <Setter Property="Margin" Value="0,7,0,0"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="LineHeight" Value="23"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="0,0,8,28">
+            <StackPanel x:Name="Settings">
+                <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,16"/>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
+                        <ComboBox x:Name="Theme" Width="164" DockPanel.Dock="Right" SelectionChanged="UpdateSettings" AutomationProperties.Name="外观"/>
+                        <StackPanel><TextBlock Text="外观" Style="{StaticResource Section}"/><TextBlock Style="{StaticResource Note}" Text="选择浅色、深色或跟随 Windows 设置" Margin="0,6,0,0"/></StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
+                        <Button Content="更改文件夹" DockPanel.Dock="Right" Click="ChangeFolder" Width="126"/>
+                        <StackPanel Margin="0,0,16,0">
+                            <TextBlock Text="下载位置" Style="{StaticResource Section}"/>
+                            <TextBlock x:Name="Folder" Style="{StaticResource Note}" Margin="0,6,0,0" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
+                        <ComboBox x:Name="DefaultQuality" Width="164" DockPanel.Dock="Right" SelectionChanged="UpdateSettings" AutomationProperties.Name="偏好画质"/>
+                        <StackPanel><TextBlock Text="偏好画质" Style="{StaticResource Section}"/><TextBlock Style="{StaticResource Note}" Text="下一次解析时生效。若没有指定分辨率，将选择最高已知码率。" Margin="0,6,0,0"/></StackPanel>
+                    </DockPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <DockPanel>
+                        <ComboBox x:Name="DefaultPages" Width="164" DockPanel.Dock="Right" SelectionChanged="UpdateSettings" AutomationProperties.Name="默认主页页数"/>
+                        <StackPanel><TextBlock Text="默认主页页数" Style="{StaticResource Section}"/><TextBlock Style="{StaticResource Note}" Text="每次最多解析 50 页，可在作品页临时调整" Margin="0,6,0,0"/></StackPanel>
+                    </DockPanel>
+                </Border>
+                <TextBlock Text="设置自动保存在本机。下载记录仅在本次运行期间保留。" Style="{StaticResource Note}" Margin="0,21,0,0"/>
+            </StackPanel>
+            <StackPanel x:Name="Help" Visibility="Collapsed">
+                <TextBlock Text="使用说明" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                <Border Background="{DynamicResource TintLight}" CornerRadius="8" Padding="16,12">
+                    <TextBlock Style="{StaticResource HelpNote}" Margin="0" Foreground="{DynamicResource Text}" Text="预览版尚未接入登录。在线请求可能返回 HTTP 403，仍可导入本地 JSON，或载入示例体验选择画质和下载。"/>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <StackPanel>
+                        <TextBlock Text="解析作品和作者主页" Style="{StaticResource Section}"/>
+                        <TextBlock Style="{StaticResource HelpNote}" Text="按 Ctrl+L 定位到链接框，粘贴分享文本并按 Enter。勾选“同时解析作者主页”可从作品进入作者列表。解析期间可以按 Esc 停止。"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <StackPanel>
+                        <TextBlock Text="从文件导入" Style="{StaticResource Section}"/>
+                        <TextBlock Style="{StaticResource HelpNote}" Text="按 Ctrl+O 选择 JSON 文件，或将文件拖进窗口。支持原始作品对象、aweme_detail 详情、aweme_list 列表和作品数组。请仅导入可信文件，程序会尝试加载其中的网络封面。"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Setting}">
+                    <StackPanel>
+                        <TextBlock Text="选择画质并下载" Style="{StaticResource Section}"/>
+                        <TextBlock Style="{StaticResource HelpNote}" Text="点击封面或勾选框选择作品。可批量设置分辨率，或在每一行选择具体码率。≈ 表示根据大小和时长估算的平均码率。图集按原顺序保存到独立文件夹。"/>
+                        <TextBlock Style="{StaticResource HelpNote}" Text="下载队列支持暂停、继续和取消。未完成的任务可重新下载。关闭应用会清空任务记录，已保存的文件将保留。"/>
+                    </StackPanel>
+                </Border>
+                <Button Content="载入示例作品" Click="RunSample" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

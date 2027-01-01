@@ -1,0 +1,127 @@
+<UserControl x:Class="DouyinParse.App.TransfersPane"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Foreground="{DynamicResource Ink}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,22" Height="38">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button x:Name="PauseAll" Content="全部暂停" Click="PauseAll_Click"/>
+                <Button x:Name="ResumeAll" Content="全部继续" Margin="10,0,0,0" Click="ResumeAll_Click"/>
+                <Button x:Name="ClearRecords" Content="清空记录" ToolTip="仅移除已完成的记录，保留本地文件"
+                        Visibility="Collapsed" Click="ClearRecords_Click"/>
+                <Button x:Name="RetryAll" Content="全部重试" Visibility="Collapsed" Click="RetryAll_Click"/>
+            </StackPanel>
+            <TextBlock x:Name="Heading" Style="{StaticResource Section}" FontSize="24" Text="下载队列"/>
+            <TextBlock x:Name="CountLabel" Margin="14,5,0,0" Style="{StaticResource Note}"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1" x:Name="Table">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="38"/>
+                <RowDefinition/>
+            </Grid.RowDefinitions>
+            <Border Background="{DynamicResource Subtle}" CornerRadius="6">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="96"/>
+                        <ColumnDefinition Width="210"/>
+                        <ColumnDefinition Width="124"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="作品" Style="{StaticResource Note}"/>
+                    <TextBlock Grid.Column="1" Text="状态" Style="{StaticResource Note}"/>
+                    <TextBlock Grid.Column="2" x:Name="DetailHeader" Text="进度" Style="{StaticResource Note}"/>
+                    <TextBlock Grid.Column="3" Text="操作" Style="{StaticResource Note}" HorizontalAlignment="Right" Margin="0,0,9,0"/>
+                </Grid>
+            </Border>
+            <ListBox Grid.Row="1" x:Name="Rows" AutomationProperties.Name="下载任务">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="16,0" Height="78">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition/>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="210"/>
+                                <ColumnDefinition Width="124"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,24,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}" TextTrimming="CharacterEllipsis"
+                                           FontSize="14" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Quality}" ToolTip="{Binding Quality}" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Status}" VerticalAlignment="Center" FontSize="13">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFinished}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource Ok}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="下载失败">
+                                                <Setter Property="Foreground" Value="{DynamicResource Error}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="下载中">
+                                                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Grid Grid.Column="2" Margin="0,0,20,0" VerticalAlignment="Center">
+                                <StackPanel Visibility="{Binding IsActive, Converter={StaticResource Visible}}">
+                                    <TextBlock Text="{Binding ProgressText}" Style="{StaticResource Note}"/>
+                                    <ProgressBar Height="5" Margin="0,7,0,0" Maximum="100" Value="{Binding Progress, Mode=OneWay}"
+                                                 AutomationProperties.Name="下载进度">
+                                        <ProgressBar.Template>
+                                            <ControlTemplate TargetType="ProgressBar">
+                                                <Grid x:Name="PART_Track">
+                                                    <Border CornerRadius="3" Background="{DynamicResource Line}"/>
+                                                    <Border x:Name="PART_Indicator" CornerRadius="3" Background="{DynamicResource Blue}" HorizontalAlignment="Left"/>
+                                                </Grid>
+                                            </ControlTemplate>
+                                        </ProgressBar.Template>
+                                    </ProgressBar>
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource Note}" Text="{Binding LocalPath}" ToolTip="{Binding LocalPath}"
+                                           Visibility="{Binding IsFinished, Converter={StaticResource Visible}}"/>
+                                <TextBlock Style="{StaticResource Note}" Text="{Binding Error, TargetNullValue=已取消，可重新下载}" ToolTip="{Binding Error}"
+                                           TextWrapping="Wrap" MaxHeight="48" Visibility="{Binding IsFailed, Converter={StaticResource Visible}}"/>
+                            </Grid>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="暂停" Style="{StaticResource Action}" Click="Pause_Click"
+                                        Visibility="{Binding CanPause, Converter={StaticResource Visible}}"/>
+                                <Button Content="继续" Style="{StaticResource Action}" Click="Resume_Click"
+                                        Visibility="{Binding CanResume, Converter={StaticResource Visible}}"/>
+                                <Button Content="取消" Style="{StaticResource Flat}" FontSize="13" Click="Cancel_Click"
+                                        Visibility="{Binding CanCancel, Converter={StaticResource Visible}}"/>
+                                <Button Content="重试" Style="{StaticResource Action}" Click="Retry_Click"
+                                        Visibility="{Binding CanRetry, Converter={StaticResource Visible}}"/>
+                                <Button Content="打开文件夹" Style="{StaticResource Action}" Click="OpenFolder_Click"
+                                        Visibility="{Binding IsFinished, Converter={StaticResource Visible}}"/>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <StackPanel Grid.Row="1" x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,0,0,48">
+            <Border Background="{DynamicResource TintLight}" CornerRadius="32" Width="64" Height="64">
+                <TextBlock x:Name="EmptyIcon" Style="{StaticResource Glyph}" Foreground="{DynamicResource AccentIcon}"
+                           FontSize="26" HorizontalAlignment="Center"/>
+            </Border>
+            <TextBlock x:Name="EmptyTitle" Style="{StaticResource Section}" HorizontalAlignment="Center" Margin="0,17,0,7"/>
+            <TextBlock x:Name="EmptyHint" Style="{StaticResource Note}" HorizontalAlignment="Center"/>
+        </StackPanel>
+
+        <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="0,14,0,17">
+            <TextBlock Style="{StaticResource Note}" Text="仅显示本次运行的下载记录。退出应用或清空记录不会删除已保存的文件。"/>
+        </Border>
+    </Grid>
+</UserControl>

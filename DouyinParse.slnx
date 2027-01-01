@@ -1,9 +1,11 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/DouyinParse.App/DouyinParse.App.csproj" />
     <Project Path="src/DouyinParse.Core/DouyinParse.Core.csproj" />
     <Project Path="src/DouyinParse.Infrastructure/DouyinParse.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/DouyinParse.App.Tests/DouyinParse.App.Tests.csproj" />
     <Project Path="tests/DouyinParse.Core.Tests/DouyinParse.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">

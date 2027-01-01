@@ -16,7 +16,9 @@ douyin_cookie copy.txt
 
 # 下载文件
 downloads/
+!/src/DouyinParse.App/Downloads/
 *.mp4
+!/src/DouyinParse.App/Assets/Samples/*.mp4
 
 # IDE
 .vs/

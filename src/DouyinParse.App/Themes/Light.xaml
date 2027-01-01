@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Panel" Color="#F3F5FA" />
+    <SolidColorBrush x:Key="Subtle" Color="#F6F8FB" />
+    <SolidColorBrush x:Key="Line" Color="#E6EAF1" />
+    <SolidColorBrush x:Key="BorderSoft" Color="#D6DCE7" />
+    <SolidColorBrush x:Key="Ink" Color="#192334" />
+    <SolidColorBrush x:Key="Text" Color="#344154" />
+    <SolidColorBrush x:Key="Muted" Color="#637189" />
+    <SolidColorBrush x:Key="Faint" Color="#76849A" />
+    <SolidColorBrush x:Key="Accent" Color="#285EDA" />
+    <SolidColorBrush x:Key="Blue" Color="#265FE4" />
+    <SolidColorBrush x:Key="BlueOver" Color="#1B4FCF" />
+    <SolidColorBrush x:Key="Tint" Color="#E4ECFF" />
+    <SolidColorBrush x:Key="TintLight" Color="#F2F6FF" />
+    <SolidColorBrush x:Key="Hover" Color="#E9EDF5" />
+    <SolidColorBrush x:Key="Disabled" Color="#B9C9ED" />
+    <SolidColorBrush x:Key="Ok" Color="#008169" />
+    <SolidColorBrush x:Key="Error" Color="#BB4035" />
+    <SolidColorBrush x:Key="ErrorBG" Color="#FFF1EE" />
+    <SolidColorBrush x:Key="AccentIcon" Color="#4475DB" />
+    <SolidColorBrush x:Key="Album" Color="#168875" />
+    <SolidColorBrush x:Key="ArtBase" Color="#F0F5FF" />
+    <SolidColorBrush x:Key="ArtBack" Color="#DAE7FF" />
+    <SolidColorBrush x:Key="ArtLine" Color="#ACC6FC" />
+    <SolidColorBrush x:Key="ArtFront" Color="#6192FE" />
+</ResourceDictionary>

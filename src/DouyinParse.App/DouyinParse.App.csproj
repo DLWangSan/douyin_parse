@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Version>3.0.0-preview.1</Version>
+    <Product>Douyin Parse</Product>
+    <ApplicationIcon>Assets/App.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DouyinParse.Infrastructure/DouyinParse.Infrastructure.csproj" />
+    <EmbeddedResource Include="Assets/Samples/*" LogicalName="Sample.%(Filename)%(Extension)" />
+    <Resource Include="Assets/App.ico" />
+    <InternalsVisibleTo Include="DouyinParse.App.Tests" />
+  </ItemGroup>
+</Project>

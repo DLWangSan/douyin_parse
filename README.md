@@ -1,12 +1,25 @@
 # 🎬 抖音无水印视频下载工具
 
-## v3 开发分支 · C# 解析核心
+## v3 开发分支 · Windows 桌面预览版
 
-本分支从 [v2.0.6](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6) 开始迁移，当前只提供 .NET 10 类库和命令行验证工具。使用桌面版请下载稳定版。下方的 Python 文档对应保留的 v2 代码。
+本分支包含 C# 解析核心、WPF 桌面应用和命令行工具。日常使用请下载 [v2.0.6 稳定版](https://github.com/DLWangSan/douyin_parse/releases/tag/v2.0.6)。下方的 Python 文档对应保留的 v2 代码。
 
-**链接识别和给定 JSON 的离线解析已通过对照测试。** 未登录的在线详情和主页列表请求实测返回 HTTP 403，尚未实现与 v2 等价的在线解析。v3 没有导入旧版 Cookie、请求签名或登录流程。
+**预览版尚未接入登录。** 链接识别和 JSON 解析已通过对照测试。在线详情和主页请求可能返回 HTTP 403。v3 不读取旧版 Cookie 或配置。
 
-安装 .NET 10 SDK 后，在仓库根目录运行以下命令。v3 的构建、测试和运行均不需要 Python。
+![桌面版的作品列表、画质选择与下载位置](docs/v3-preview.png)
+
+在 Windows 上安装 .NET 10 SDK，然后从仓库根目录运行 `dotnet run --project src/DouyinParse.App -c Release`。v3 不需要 Python。
+
+- 点击 **载入示例作品** 即可离线体验。示例包含两档清晰度的短片、图集和实况图集，勾选后可以保存到本地。
+- 拖入可信的 JSON 文件，或按 Ctrl+O 导入。支持原始作品、`aweme_detail`、`aweme_list` 和作品数组。列表会尝试加载网络封面，下载需要文件中的媒体地址仍然有效。
+- 在列表中批量指定分辨率，或按作品选择码率。悬停可查看完整画质信息。队列支持暂停、继续、取消和重试，记录仅保留到本次退出。
+- 默认下载目录为 `%USERPROFILE%\Downloads\Douyin Parse`。主题、保存位置、偏好画质和主页页数写入 `%LOCALAPPDATA%\DouyinParse\v3\preferences.json`。
+
+接入自定义数据源时，实现 [IDouyinSource](src/DouyinParse.Core/IDouyinSource.cs) 的短链解析、作品详情和作者列表方法，在 [App.xaml.cs](src/DouyinParse.App/App.xaml.cs) 的 `CreateSource()` 中返回该实例。详情和列表返回的 `JsonElement` 需在调用结束后仍然可读。使用临时 `JsonDocument` 时请返回 `RootElement.Clone()`。
+
+### 构建与命令行验证
+
+在 Windows 上从仓库根目录运行以下命令。
 
 ```powershell
 dotnet build DouyinParse.slnx -c Release
@@ -28,7 +41,7 @@ dotnet run --project tools/DouyinParse.Cli -c Release --no-build -- resolve "htt
 - `declared_bit_rate` 表示声明码率。缺少声明时，按文件字节数和时长估算平均总码率 `estimated_bit_rate`，其中包含音频和容器开销。两者的单位均为 bit/s。字段说明见[示例响应文档](https://docs.justoneapi.com/zh/api/douyin-tiktok-china/video-details-v2)。
 - `best_url` 只从响应中已有的播放地址中选取。所有码率均未知时返回 `null`，仍列出可用地址。文件大小或高码率不能证明某一档就是上传原片。
 
-详情解析结果中的地址是候选地址，工具没有下载媒体或验证其可播放性。命令成功时退出码为 0，参数或文件错误为 2，网络或 HTTP 错误为 3，响应格式或内容错误为 4，用户中止为 130。
+命令行工具只列出候选地址，不下载媒体或验证其可播放性。命令成功时退出码为 0，参数或文件错误为 2，网络或 HTTP 错误为 3，响应格式或内容错误为 4，用户中止为 130。
 
 - [解析核心](src/DouyinParse.Core) 包含链接、元数据、清晰度、图集和作者分页逻辑。通过 `IDouyinSource` 将数据获取与解析分开。
 - [HTTP 实现](src/DouyinParse.Infrastructure) 只向支持的站点发起普通请求，逐次校验短链跳转，拒绝访问时保留 HTTP 状态码。
